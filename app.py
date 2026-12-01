@@ -94,6 +94,11 @@ if "last_scanned" not in st.session_state:
     st.session_state.last_scanned = ""
 
 
+def reset_email_defaults():
+    st.session_state.email_subject_template = DEFAULT_SUBJECT
+    st.session_state.email_words_template = DEFAULT_WORDS
+
+
 def qr_png(payload_text):
     qr = qrcode.QRCode(version=1, box_size=8, border=2)
     qr.add_data(payload_text)
@@ -307,10 +312,7 @@ with tab3:
 
         col_rst, col_prev = st.columns([1, 3])
         with col_rst:
-            if st.button("↩️ Reset to Default Words"):
-                st.session_state.email_subject_template = DEFAULT_SUBJECT
-                st.session_state.email_words_template = DEFAULT_WORDS
-                st.rerun()
+            st.button("↩️ Reset to Default Words", on_click=reset_email_defaults)
         with col_prev:
             st.markdown("**Live Preview (Sample Guest):**")
             preview = render_email_html(st.session_state.email_words_template, "Sample Guest", "#", "#")
