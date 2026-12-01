@@ -74,9 +74,9 @@ APPS_SCRIPT_URL = (
 APP_URL = "https://wedding-and-guests-qbguhu8allp6ontujnq4ah.streamlit.app/"
 COLS = ["Guest Name", "Status", "Check-in Time", "Phone Number", "Email", "Confirmation"]
 
-DEFAULT_SUBJECT = "💍 You're Invited: BRIDAL AND BEYOND 👰🏻‍♀️🤵🏼‍♂️ - WEDDING MANAGEMENT"
+DEFAULT_SUBJECT = "💍 You're Invited: BRIDAL AND BEYOND - WEDDING MANAGEMENT"
 DEFAULT_WORDS = (
-    "BRIDAL AND BEYOND 👰🏻‍♀️🤵🏼‍♂️\n"
+    "BRIDAL AND BEYOND\n"
     "WEDDING MANAGEMENT\n"
     "Dear {guest_name},\n"
     "You are cordially invited to celebrate the Wedding Ceremony with us!\n"
@@ -135,7 +135,7 @@ if "guest" in qp and "rsvp" in qp:
     st.stop()
 
 
-st.markdown("<h1 class='main-title'>💍 BRIDAL AND BEYOND 👰🏻‍♀️🤵🏼‍♂️</h1>", unsafe_allow_html=True)
+st.markdown("<h1 class='main-title'>💍 BRIDAL AND BEYOND</h1>", unsafe_allow_html=True)
 st.markdown("<p class='brand-sub'>WEDDING MANAGEMENT</p>", unsafe_allow_html=True)
 st.markdown("<p class='sub-title'>✨ Live Guest & Invitation Portal ✨</p>", unsafe_allow_html=True)
 
@@ -163,7 +163,7 @@ def render_email_html(words_text, guest_name, attend_url, decline_url):
         lines.append(defaults[len(lines)])
 
     name_str = str(guest_name)
-    title_txt = (lines[0] or "BRIDAL AND BEYOND 👰🏻‍♀️🤵🏼‍♂️").replace("{guest_name}", name_str)
+    title_txt = (lines[0] or "BRIDAL AND BEYOND").replace("{guest_name}", name_str)
     sub_txt = (lines[1] or "WEDDING MANAGEMENT").replace("{guest_name}", name_str)
     greet_txt = lines[2].replace("{guest_name}", name_str)
 
@@ -436,7 +436,7 @@ with tab5:
                 if status_code == "success":
                     st.success(
                         f"✅ **CHECK-IN SUCCESSFUL!**\n\n"
-                        f"Welcome to **BRIDAL AND BEYOND 👰🏻‍♀️🤵🏼‍♂️ — WEDDING MANAGEMENT**, **{guest_scanned}**!\n\n"
+                        f"Welcome to **BRIDAL AND BEYOND — WEDDING MANAGEMENT**, **{guest_scanned}**!\n\n"
                         f"🕒 Checked in at: {chk_time}"
                     )
                     time.sleep(3)
