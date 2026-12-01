@@ -15,7 +15,7 @@ import requests
 import streamlit as st
 
 st.set_page_config(
-    page_title="BRIDAL AND BEYOND - wedding management",
+    page_title="BRIDAL AND BEYOND - WEDDING MANAGEMENT",
     page_icon="💍",
     layout="wide",
 )
@@ -27,21 +27,21 @@ st.markdown(
         text-align: center;
         font-family: 'Playfair Display', serif, sans-serif;
         color: #8B0032;
-        font-size: 2.2rem;
+        font-size: 2.35rem;
         font-weight: 700;
-        margin-bottom: 0px;
+        margin-bottom: 4px;
         line-height: 1.2;
     }
     .brand-sub {
         text-align: center;
         font-family: 'Playfair Display', serif, sans-serif;
         color: #8B0032;
-        font-size: 2.05rem;
-        font-weight: 500;
+        font-size: 1.65rem;
+        font-weight: 600;
         letter-spacing: 1px;
-        margin-top: 2px;
+        margin-top: 4px;
         margin-bottom: 6px;
-        line-height: 1.15;
+        line-height: 1.2;
     }
     .sub-title {
         text-align: center;
@@ -74,30 +74,27 @@ APPS_SCRIPT_URL = (
 APP_URL = "https://wedding-and-guests-qbguhu8allp6ontujnq4ah.streamlit.app/"
 COLS = ["Guest Name", "Status", "Check-in Time", "Phone Number", "Email", "Confirmation"]
 
-DEFAULT_SUBJECT = "💍 You're Invited: BRIDAL AND BEYOND - wedding management"
+DEFAULT_SUBJECT = "💍 You're Invited: BRIDAL AND BEYOND 👰🏻‍♂️🤵🏻‍♂️ - WEDDING MANAGEMENT"
 DEFAULT_WORDS = (
-    "BRIDAL AND BEYOND\n"
-    "wedding management\n"
+    "BRIDAL AND BEYOND 👰🏻‍♂️🤵🏻‍♂️\n"
+    "WEDDING MANAGEMENT\n"
     "Dear {guest_name},\n"
     "You are cordially invited to celebrate the Wedding Ceremony with us!\n"
     "Please let us know if you will be attending by clicking below:\n"
     "✓ Will Attend\n"
     "✗ Won't Attend\n"
     'Clicking "Will Attend" will display your official event QR entry ticket.\n'
-    "BRIDAL AND BEYOND — wedding management"
+    "BRIDAL AND BEYOND — WEDDING MANAGEMENT"
 )
 
-if "email_subject_template" not in st.session_state:
-    st.session_state.email_subject_template = DEFAULT_SUBJECT
-if "email_words_template" not in st.session_state:
-    st.session_state.email_words_template = DEFAULT_WORDS
-if "last_scanned" not in st.session_state:
-    st.session_state.last_scanned = ""
+st.session_state.setdefault("email_subject_template", DEFAULT_SUBJECT)
+st.session_state.setdefault("email_words_template", DEFAULT_WORDS)
+st.session_state.setdefault("last_scanned", "")
 
 
 def reset_email_defaults():
-    st.session_state.email_subject_template = DEFAULT_SUBJECT
-    st.session_state.email_words_template = DEFAULT_WORDS
+    st.session_state["email_subject_template"] = DEFAULT_SUBJECT
+    st.session_state["email_words_template"] = DEFAULT_WORDS
 
 
 def qr_png(payload_text):
@@ -138,8 +135,8 @@ if "guest" in qp and "rsvp" in qp:
     st.stop()
 
 
-st.markdown("<h1 class='main-title'>💍 BRIDAL AND BEYOND</h1>", unsafe_allow_html=True)
-st.markdown("<p class='brand-sub'>wedding management</p>", unsafe_allow_html=True)
+st.markdown("<h1 class='main-title'>💍 BRIDAL AND BEYOND 👰🏻‍♂️🤵🏻‍♂️</h1>", unsafe_allow_html=True)
+st.markdown("<p class='brand-sub'>WEDDING MANAGEMENT</p>", unsafe_allow_html=True)
 st.markdown("<p class='sub-title'>✨ Live Guest & Invitation Portal ✨</p>", unsafe_allow_html=True)
 
 
@@ -166,8 +163,8 @@ def render_email_html(words_text, guest_name, attend_url, decline_url):
         lines.append(defaults[len(lines)])
 
     name_str = str(guest_name)
-    title_txt = (lines[0] or "BRIDAL AND BEYOND").replace("{guest_name}", name_str)
-    sub_txt = (lines[1] or "wedding management").replace("{guest_name}", name_str)
+    title_txt = (lines[0] or "BRIDAL AND BEYOND 👰🏻‍♂️🤵🏻‍♂️").replace("{guest_name}", name_str)
+    sub_txt = (lines[1] or "WEDDING MANAGEMENT").replace("{guest_name}", name_str)
     greet_txt = lines[2].replace("{guest_name}", name_str)
 
     msg_lines = [ln.replace("{guest_name}", name_str) for ln in (lines[3:5] + lines[9:]) if ln]
@@ -315,7 +312,12 @@ with tab3:
             st.button("↩️ Reset to Default Words", on_click=reset_email_defaults)
         with col_prev:
             st.markdown("**Live Preview (Sample Guest):**")
-            preview = render_email_html(st.session_state.email_words_template, "Sample Guest", "#", "#")
+            preview = render_email_html(
+                st.session_state.get("email_words_template", DEFAULT_WORDS),
+                "Sample Guest",
+                "#",
+                "#",
+            )
             st.components.v1.html(preview, height=390, scrolling=True)
 
     st.markdown("---")
@@ -331,14 +333,11 @@ with tab3:
                 sent = 0
                 bar = st.progress(0)
                 status = st.empty()
+                subj_now = st.session_state.get("email_subject_template", DEFAULT_SUBJECT)
+                words_now = st.session_state.get("email_words_template", DEFAULT_WORDS)
                 for i, r in valid.iterrows():
                     status.text(f"Sending invitation to {r['Guest Name']} ({r['Email']})...")
-                    ok, _ = send_invite_email(
-                        r["Email"],
-                        r["Guest Name"],
-                        st.session_state.email_subject_template,
-                        st.session_state.email_words_template,
-                    )
+                    ok, _ = send_invite_email(r["Email"], r["Guest Name"], subj_now, words_now)
                     if ok:
                         sent += 1
                     bar.progress((i + 1) / len(valid))
@@ -380,8 +379,8 @@ with tab3:
                     ok, err = send_invite_email(
                         addr,
                         picked,
-                        st.session_state.email_subject_template,
-                        st.session_state.email_words_template,
+                        st.session_state.get("email_subject_template", DEFAULT_SUBJECT),
+                        st.session_state.get("email_words_template", DEFAULT_WORDS),
                     )
                     if ok:
                         st.success(f"Invitation sent to {addr}!")
@@ -423,9 +422,10 @@ with tab5:
     if manual_txt:
         scanned = manual_txt
 
-    if scanned and scanned != st.session_state.last_scanned:
+    last_scanned_val = st.session_state.get("last_scanned", "")
+    if scanned and scanned != last_scanned_val:
         if scanned.startswith("WEDDING_TICKET:"):
-            st.session_state.last_scanned = scanned
+            st.session_state["last_scanned"] = scanned
             guest_scanned = scanned.split(":", 1)[1].strip()
             now_eat = datetime.now(ZoneInfo("Africa/Dar_es_Salaam")).strftime("%Y-%m-%d %H:%M:%S")
             try:
@@ -436,11 +436,11 @@ with tab5:
                 if status_code == "success":
                     st.success(
                         f"✅ **CHECK-IN SUCCESSFUL!**\n\n"
-                        f"Welcome to **BRIDAL AND BEYOND — wedding management**, **{guest_scanned}**!\n\n"
+                        f"Welcome to **BRIDAL AND BEYOND 👰🏻‍♂️🤵🏻‍♂️ — WEDDING MANAGEMENT**, **{guest_scanned}**!\n\n"
                         f"🕒 Checked in at: {chk_time}"
                     )
                     time.sleep(3)
-                    st.session_state.last_scanned = ""
+                    st.session_state["last_scanned"] = ""
                     st.rerun()
                 elif status_code == "already_checked_in":
                     st.warning(
