@@ -69,6 +69,41 @@ st.markdown("""
 APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvMOi_bDLKzHSTZ8TqveJpi-qjPnTXqcU5qpb5tdT3RYOEZbNz8P2xKPmH60BlUe600g/exec"
 REQUIRED_COLS = ["Guest Name", "Status", "Check-in Time", "Phone Number", "Email", "Confirmation"]
 
+DEFAULT_EMAIL_SUBJECT = "💍 You're Invited: BRIDAL AND BEYOND - wedding management"
+
+DEFAULT_EMAIL_HTML = """<html>
+  <body style="font-family: Arial, sans-serif; background-color: #2b2b2b; padding: 20px; margin: 0;">
+    <div style="max-width: 450px; margin: 0 auto; background: #1e1e1e; padding: 30px; border-radius: 12px; border: 1px solid #333; text-align: center; color: #ffffff;">
+      <h1 style="color: #f7a8b8; margin-bottom: 4px;">BRIDAL AND BEYOND</h1>
+      <p style="font-size: 14px; color: #f7a8b8; margin-top: 0; margin-bottom: 16px; letter-spacing: 1px;">wedding management</p>
+      <p style="font-size: 16px; color: #dddddd;">Dear <strong>{guest_name}</strong>,</p>
+      <p style="font-size: 14px; color: #bbbbbb; line-height: 1.5;">
+        You are cordially invited to celebrate the Wedding Ceremony with us!<br>
+        Please let us know if you will be attending by clicking below:
+      </p>
+      
+      <div style="margin: 25px 0;">
+        <a href="{attend_url}" target="_blank" style="background-color: #28a745; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: block; margin-bottom: 10px;">
+          ✓ Will Attend
+        </a>
+        <a href="{decline_url}" target="_blank" style="background-color: #e65c65; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: block;">
+          ✗ Won't Attend
+        </a>
+      </div>
+      
+      <p style="font-size: 12px; color: #888888;">Clicking "Will Attend" will display your official event QR entry ticket.</p>
+      <hr style="border: none; border-top: 1px solid #333333; margin-top: 25px;">
+      <p style="font-size: 12px; color: #777777;">BRIDAL AND BEYOND — wedding management</p>
+    </div>
+  </body>
+</html>"""
+
+if "email_subject_template" not in st.session_state:
+    st.session_state.email_subject_template = DEFAULT_EMAIL_SUBJECT
+
+if "email_html_template" not in st.session_state:
+    st.session_state.email_html_template = DEFAULT_EMAIL_HTML
+
 # ---------------------------------------------------------
 # Handle Native Streamlit Guest Landing Page (From Email Clicks)
 # ---------------------------------------------------------
@@ -132,7 +167,13 @@ def fetch_live_data():
     except Exception:
         return pd.DataFrame(columns=REQUIRED_COLS)
 
-def send_real_email(to_email, guest_name):
+def render_email_template(template_str, guest_name, attend_url, decline_url):
+    rendered = template_str.replace("{guest_name}", str(guest_name))
+    rendered = rendered.replace("{attend_url}", attend_url)
+    rendered = rendered.replace("{decline_url}", decline_url)
+    return rendered
+
+def send_real_email(to_email, guest_name, subject_template=None, html_template=None):
     try:
         sender_email = st.secrets["email"]["sender_email"]
         sender_password = st.secrets["email"]["sender_password"]
@@ -144,39 +185,17 @@ def send_real_email(to_email, guest_name):
         attend_url = f"{streamlit_base}?guest={encoded_name}&rsvp=Attending"
         decline_url = f"{streamlit_base}?guest={encoded_name}&rsvp=Not%20Attending"
 
+        subj_tpl = subject_template if subject_template is not None else st.session_state.email_subject_template
+        body_tpl = html_template if html_template is not None else st.session_state.email_html_template
+
+        final_subject = render_email_template(subj_tpl, guest_name, attend_url, decline_url)
+        html_content = render_email_template(body_tpl, guest_name, attend_url, decline_url)
+
         msg = MIMEMultipart('alternative')
         msg['From'] = sender_email
         msg['To'] = to_email
-        msg['Subject'] = "💍 You're Invited: BRIDAL AND BEYOND - wedding management"
+        msg['Subject'] = final_subject
 
-        html_content = f"""
-        <html>
-          <body style="font-family: Arial, sans-serif; background-color: #2b2b2b; padding: 20px; margin: 0;">
-            <div style="max-width: 450px; margin: 0 auto; background: #1e1e1e; padding: 30px; border-radius: 12px; border: 1px solid #333; text-align: center; color: #ffffff;">
-              <h1 style="color: #f7a8b8; margin-bottom: 4px;">BRIDAL AND BEYOND</h1>
-              <p style="font-size: 14px; color: #f7a8b8; margin-top: 0; margin-bottom: 16px; letter-spacing: 1px;">wedding management</p>
-              <p style="font-size: 16px; color: #dddddd;">Dear <strong>{guest_name}</strong>,</p>
-              <p style="font-size: 14px; color: #bbbbbb; line-height: 1.5;">
-                You are cordially invited to celebrate the Wedding Ceremony with us!<br>
-                Please let us know if you will be attending by clicking below:
-              </p>
-              
-              <div style="margin: 25px 0;">
-                <a href="{attend_url}" target="_blank" style="background-color: #28a745; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: block; margin-bottom: 10px;">
-                  ✓ Will Attend
-                </a>
-                <a href="{decline_url}" target="_blank" style="background-color: #e65c65; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: block;">
-                  ✗ Won't Attend
-                </a>
-              </div>
-              
-              <p style="font-size: 12px; color: #888888;">Clicking "Will Attend" will display your official event QR entry ticket.</p>
-              <hr style="border: none; border-top: 1px solid #333333; margin-top: 25px;">
-              <p style="font-size: 12px; color: #777777;">BRIDAL AND BEYOND — wedding management</p>
-            </div>
-          </body>
-        </html>
-        """
         msg.attach(MIMEText(html_content, 'html'))
 
         context = ssl.create_default_context()
@@ -285,7 +304,37 @@ with tab2:
 # TAB 3: Send Invites & Bulk Dispatch
 with tab3:
     st.subheader("✉️ Send Digital Invites & RSVP Management")
-    
+
+    with st.expander("✏️ Customize Email Invitation Template (Optional — Leave as-is or edit)", expanded=False):
+        st.caption("Placeholders available: `{guest_name}`, `{attend_url}`, `{decline_url}`. Changes apply automatically to both bulk and individual emails.")
+        
+        st.text_input(
+            "Email Subject:",
+            key="email_subject_template"
+        )
+        st.text_area(
+            "Email HTML Template:",
+            key="email_html_template",
+            height=260
+        )
+        
+        col_reset, col_preview = st.columns([1, 3])
+        with col_reset:
+            if st.button("↩️ Reset to Default Template"):
+                st.session_state.email_subject_template = DEFAULT_EMAIL_SUBJECT
+                st.session_state.email_html_template = DEFAULT_EMAIL_HTML
+                st.rerun()
+        with col_preview:
+            preview_html = render_email_template(
+                st.session_state.email_html_template,
+                "Sample Guest",
+                "#",
+                "#"
+            )
+            st.markdown("**Live Preview (Sample Guest):**")
+            st.components.v1.html(preview_html, height=390, scrolling=True)
+
+    st.markdown("---")
     st.markdown("### 📢 Bulk Email Dispatcher")
     if st.button("📩 Send Invites to ALL Guests At Once"):
         if df.empty:
@@ -307,7 +356,12 @@ with tab3:
                     g_email = row["Email"]
                     
                     status_text.text(f"Sending invitation to {g_name} ({g_email})...")
-                    ok, msg = send_real_email(g_email, g_name)
+                    ok, msg = send_real_email(
+                        g_email,
+                        g_name,
+                        st.session_state.email_subject_template,
+                        st.session_state.email_html_template
+                    )
                     
                     if ok:
                         success_count += 1
@@ -351,7 +405,12 @@ with tab3:
             guest_email = guest_row.get('Email', '-')
             if st.button("🚀 Send Single Email Invitation"):
                 if guest_email and guest_email != "-":
-                    success, msg = send_real_email(guest_email, selected_guest_rsvp)
+                    success, msg = send_real_email(
+                        guest_email,
+                        selected_guest_rsvp,
+                        st.session_state.email_subject_template,
+                        st.session_state.email_html_template
+                    )
                     if success:
                         st.success(f"Invitation sent to {guest_email}!")
                     else:
