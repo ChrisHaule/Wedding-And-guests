@@ -17,7 +17,7 @@ import time
 # Page Configuration & Styling
 # ---------------------------------------------------------
 st.set_page_config(
-    page_title="SARAH WEDDING MANAGEMENT",
+    page_title="BRIDAL AND BEYOND",
     page_icon="💍",
     layout="wide"
 )
@@ -102,7 +102,7 @@ if "guest" in query_params and "rsvp" in query_params:
 # ---------------------------------------------------------
 # Main Header
 # ---------------------------------------------------------
-st.markdown("<h1 class='main-title'>💍 SARAH WEDDING MANAGEMENT</h1>", unsafe_allow_html=True)
+st.markdown("<h1 class='main-title'>💍 BRIDAL AND BEYOND</h1>", unsafe_allow_html=True)
 st.markdown("<p class='sub-title'>✨ Live Guest & Invitation Portal ✨</p>", unsafe_allow_html=True)
 
 def fetch_live_data():
@@ -135,16 +135,16 @@ def send_real_email(to_email, guest_name):
         msg = MIMEMultipart('alternative')
         msg['From'] = sender_email
         msg['To'] = to_email
-        msg['Subject'] = "💍 You're Invited: Sarah's Wedding Ceremony!"
+        msg['Subject'] = "💍 You're Invited: Bridal and Beyond Wedding Ceremony!"
 
         html_content = f"""
         <html>
           <body style="font-family: Arial, sans-serif; background-color: #2b2b2b; padding: 20px; margin: 0;">
             <div style="max-width: 450px; margin: 0 auto; background: #1e1e1e; padding: 30px; border-radius: 12px; border: 1px solid #333; text-align: center; color: #ffffff;">
-              <h1 style="color: #f7a8b8; margin-bottom: 10px;">Sarah's Wedding Ceremony</h1>
+              <h1 style="color: #f7a8b8; margin-bottom: 10px;">Bridal and Beyond</h1>
               <p style="font-size: 16px; color: #dddddd;">Dear <strong>{guest_name}</strong>,</p>
               <p style="font-size: 14px; color: #bbbbbb; line-height: 1.5;">
-                You are cordially invited to celebrate Sarah's Wedding Ceremony with us!<br>
+                You are cordially invited to celebrate the Wedding Ceremony with us!<br>
                 Please let us know if you will be attending by clicking below:
               </p>
               
@@ -159,7 +159,7 @@ def send_real_email(to_email, guest_name):
               
               <p style="font-size: 12px; color: #888888;">Clicking "Will Attend" will display your official event QR entry ticket.</p>
               <hr style="border: none; border-top: 1px solid #333333; margin-top: 25px;">
-              <p style="font-size: 12px; color: #777777;">Wedding Management Team</p>
+              <p style="font-size: 12px; color: #777777;">Bridal and Beyond Event Team</p>
             </div>
           </body>
         </html>
@@ -417,7 +417,7 @@ with tab5:
                 check_time = result_data.get("time")
                 
                 if status_type == "success":
-                    st.success(f"✅ **CHECK-IN SUCCESSFUL!**\n\nWelcome to the wedding, **{scanned_name}**!\n\n🕒 Checked in at: {check_time}")
+                    st.success(f"✅ **CHECK-IN SUCCESSFUL!**\n\nWelcome to Bridal and Beyond, **{scanned_name}**!\n\n🕒 Checked in at: {check_time}")
                     time.sleep(3)
                     st.session_state.last_scanned = ""
                     st.rerun()
