@@ -36,11 +36,12 @@ st.markdown(
         text-align: center;
         font-family: 'Playfair Display', serif, sans-serif;
         color: #8B0032;
-        font-size: 1.35rem;
+        font-size: 1.85rem;
         font-weight: 500;
         letter-spacing: 1px;
         margin-top: 2px;
         margin-bottom: 6px;
+        line-height: 1.15;
     }
     .sub-title {
         text-align: center;
@@ -427,30 +428,4 @@ with tab5:
         if scanned.startswith("WEDDING_TICKET:"):
             st.session_state.last_scanned = scanned
             guest_scanned = scanned.split(":", 1)[1].strip()
-            now_eat = datetime.now(ZoneInfo("Africa/Dar_es_Salaam")).strftime("%Y-%m-%d %H:%M:%S")
-            try:
-                res = post_sheet({"action": "check_in_guest", "name": guest_scanned, "time": now_eat}).json()
-                status_code = res.get("status")
-                chk_time = res.get("time")
-
-                if status_code == "success":
-                    st.success(
-                        f"✅ **CHECK-IN SUCCESSFUL!**\n\n"
-                        f"Welcome to **BRIDAL AND BEYOND — wedding management**, **{guest_scanned}**!\n\n"
-                        f"🕒 Checked in at: {chk_time}"
-                    )
-                    time.sleep(3)
-                    st.session_state.last_scanned = ""
-                    st.rerun()
-                elif status_code == "already_checked_in":
-                    st.warning(
-                        f"⚠️ **ALREADY CHECKED IN!**\n\n"
-                        f"**{guest_scanned}** has already entered the venue.\n\n"
-                        f"🕒 Original check-in time: {chk_time}"
-                    )
-                else:
-                    st.error(f"❌ **GUEST NOT FOUND:** '{guest_scanned}' is not in the guest list.")
-            except Exception as exc:
-                st.error(f"Error communicating with Google Sheets: {exc}")
-        else:
-            st.error(f"❌ **Invalid Ticket:** '{scanned}' is not a valid wedding QR code.")
+            now_eat = datetime.now(ZoneInfo("Africa/Dar
