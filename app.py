@@ -7,6 +7,7 @@ import urllib.parse
 from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.utils import formatdate, make_msgid
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -156,6 +157,15 @@ def load_guests():
     return pd.DataFrame(columns=COLS)
 
 
+def render_email_plain(words_text, guest_name, attend_url, decline_url):
+    rendered = words_text.replace("{guest_name}", str(guest_name))
+    return (
+        f"{rendered}\n\n"
+        f"Will Attend: {attend_url}\n"
+        f"Won't Attend: {decline_url}\n"
+    )
+
+
 def render_email_html(words_text, guest_name, attend_url, decline_url):
     defaults = DEFAULT_WORDS.splitlines()
     lines = [ln.strip() for ln in words_text.splitlines()]
@@ -204,16 +214,24 @@ def send_invite_email(to_email, guest_name, subj_tpl, words_tpl):
         pwd = st.secrets["email"]["sender_password"]
         host = st.secrets["email"].get("smtp_server", "smtp.gmail.com")
         port = int(st.secrets["email"].get("smtp_port", 587))
+        display_name = st.secrets["email"].get("sender_name", "BRIDAL AND BEYOND")
 
         enc_name = urllib.parse.quote(guest_name)
         attend_url = f"{APP_URL}?guest={enc_name}&rsvp=Attending"
         decline_url = f"{APP_URL}?guest={enc_name}&rsvp=Not%20Attending"
 
         msg = MIMEMultipart("alternative")
-        msg["From"] = sender
+        msg["From"] = f"{display_name} <{sender}>"
         msg["To"] = to_email
+        msg["Reply-To"] = sender
+        msg["Date"] = formatdate(localtime=True)
+        msg["Message-ID"] = make_msgid()
         msg["Subject"] = subj_tpl.replace("{guest_name}", str(guest_name))
-        msg.attach(MIMEText(render_email_html(words_tpl, guest_name, attend_url, decline_url), "html"))
+
+        plain_body = render_email_plain(words_tpl, guest_name, attend_url, decline_url)
+        html_body = render_email_html(words_tpl, guest_name, attend_url, decline_url)
+        msg.attach(MIMEText(plain_body, "plain", "utf-8"))
+        msg.attach(MIMEText(html_body, "html", "utf-8"))
 
         ctx = ssl.create_default_context()
         with smtplib.SMTP(host, port) as srv:
@@ -341,7 +359,7 @@ with tab3:
                     if ok:
                         sent += 1
                     bar.progress((i + 1) / len(valid))
-                    time.sleep(0.5)
+                    time.sleep(2.0)
                 status.empty()
                 bar.empty()
                 st.success(f"🎉 Batch complete! Sent {sent} emails successfully.")
